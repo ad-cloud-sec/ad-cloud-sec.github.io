@@ -411,6 +411,15 @@ $null | openssl s_client -connect &lt;site&gt;:443 -servername &lt;site&gt; -gro
 <p>Then I signed the same short message with both:</p>
 
 <pre><code># AWS CloudShell, region ap-south-1
+# 1. Create the two keys and give them the aliases used below
+ML=$(aws kms create-key --key-spec ML_DSA_65 --key-usage SIGN_VERIFY \
+  --description pqc-lab-mldsa --query KeyMetadata.KeyId --output text)
+EC=$(aws kms create-key --key-spec ECC_NIST_P256 --key-usage SIGN_VERIFY \
+  --description pqc-lab-ecdsa --query KeyMetadata.KeyId --output text)
+aws kms create-alias --alias-name alias/pqc-lab-mldsa --target-key-id $ML
+aws kms create-alias --alias-name alias/pqc-lab-ecdsa --target-key-id $EC
+
+# 2. Sign the same message with both keys, compare sizes, verify
 echo -n "hello pqc" &gt; msg.txt
 
 aws kms sign --key-id alias/pqc-lab-mldsa --message fileb://msg.txt --message-type RAW \
@@ -422,7 +431,13 @@ aws kms sign --key-id alias/pqc-lab-ecdsa --message fileb://msg.txt --message-ty
 wc -c mldsa.sig ecdsa.sig
 
 aws kms verify --key-id alias/pqc-lab-mldsa --message fileb://msg.txt --message-type RAW \
-  --signing-algorithm ML_DSA_SHAKE_256 --signature fileb://mldsa.sig --query SignatureValid</code></pre>
+  --signing-algorithm ML_DSA_SHAKE_256 --signature fileb://mldsa.sig --query SignatureValid
+
+# 3. Clean up when you're done (each key costs about $1 a month until deleted)
+aws kms delete-alias --alias-name alias/pqc-lab-mldsa
+aws kms delete-alias --alias-name alias/pqc-lab-ecdsa
+aws kms schedule-key-deletion --key-id $ML --pending-window-in-days 7
+aws kms schedule-key-deletion --key-id $EC --pending-window-in-days 7</code></pre>
 
 <figure>
   <img src="images/pqc/06-kms-signature-sizes.png" alt="Terminal output showing mldsa.sig at 3309 bytes and ecdsa.sig at 70 bytes, and the ML-DSA signature verifying as true" loading="lazy">

@@ -4,6 +4,8 @@ Security research, detection engineering, and incident analysis from a practitio
 
 ## Writing
 
+- [The NSA's Post-Quantum Advisory, Explained and Tested](https://ad-cloud-sec.github.io/posts/nsa-pqc-advisory-what-i-measured.html) - A plain-terms read of the NSA's post-quantum advisory, plus hands-on tests on AWS endpoints, ten Indian websites, ML-DSA signature sizes in KMS, and load balancer TLS policies.
+
 - [How to Stream Claude Compliance Logs into Microsoft Sentinel](https://ad-cloud-sec.github.io/posts/claude-compliance-sentinel.html) - No built-in Sentinel connector exists for Claude Enterprise. Full Logic App pipeline, permissive JSON schema that survives spec updates, and five KQL detection queries covering roles, API keys, org settings, and compliance API self-monitoring. Built from the API spec, Rev J.
 
 - [Privileged Accounts and the Claude M365 Connector: Why "User-Scoped" Has Limits Anthropic Didn't Document](https://ad-cloud-sec.github.io/posts/privileged-accounts-claude-m365-connector.html) - Under Microsoft's intersection model, a SharePoint Admin authenticating the Claude connector gets access through administrative override paths covering the full tenant. Anthropic's Security Guide doesn't document this. Includes per-scope breakdown, audit trail degradation analysis, Sentinel KQL detection query, and five deployment controls.
